@@ -30,8 +30,7 @@
 <body>
 <h1>Avance Excuse Exam · Answers</h1>
 <div class="bar">
-  <input id="key" type="password" placeholder="Admin key" autocomplete="current-password">
-  <button id="load">Load</button>
+  <button id="load">Refresh</button>
   <button id="csv" class="ghost" disabled>Download CSV</button>
   <span class="sc" id="info"></span>
 </div>
@@ -43,22 +42,20 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let data = null;
-  $("#key").value = sessionStorage.getItem("avance-admin") || "";
 
   async function load() {
     $("#err").textContent = "";
     $("#load").textContent = "Loading...";
     try {
-      const r = await fetch("/api/admin", { headers: { "x-admin-key": $("#key").value } });
+      const r = await fetch("/api/admin");
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
-      sessionStorage.setItem("avance-admin", $("#key").value);
       data = j;
       draw();
     } catch (e) {
       $("#err").textContent = e.message;
     }
-    $("#load").textContent = "Load";
+    $("#load").textContent = "Refresh";
   }
 
   const when = (t) => (t ? new Date(t).toLocaleString() : "");
@@ -94,8 +91,7 @@
 
   $("#load").onclick = load;
   $("#csv").onclick = download;
-  $("#key").onkeydown = (e) => e.key === "Enter" && load();
-  if ($("#key").value) load();
+  load();
 })();
 </script>
 </body>

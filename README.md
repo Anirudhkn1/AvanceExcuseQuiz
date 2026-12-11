@@ -7,7 +7,7 @@ Standalone: it has nothing to do with the Avance Schools app or its server.
 ## Files
 
 - `index.html` is the quiz (Avance dark look, no build step).
-- `admin.html` is where you read all answers and download a CSV (protected by `ADMIN_KEY`).
+- `admin.html` is where you read all answers and download a CSV (no password: anyone with the address can open it).
 - `api/_questions.js` holds the 8 scenarios (edit them here).
 - `api/questions.js` serves the scenarios to the page.
 - `api/answer.js` saves one answer.
@@ -28,7 +28,7 @@ turso db tokens create avance-excuse-exam        # TURSO_AUTH_TOKEN
 ## 2. Deploy on Vercel
 
 1. Push this repo to GitHub and import it in Vercel (framework preset: **Other**, no build command).
-2. Add three environment variables: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_KEY`.
+2. Add two environment variables: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
 3. Deploy. The quiz is at `/`, your answers are at `/admin.html`. Make the QR code from the `/` URL.
 
 ## Run locally

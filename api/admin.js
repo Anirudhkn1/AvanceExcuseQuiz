@@ -1,18 +1,13 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { QUESTIONS } from "./_questions.js";
 import { ipOf, store, storeConfigured, throttled } from "./_store.js";
 
-// Returns everyone's answers to the owner. Protected by the ADMIN_KEY environment variable.
+// Returns everyone's answers. No password: anyone who knows the /admin.html address can read them.
 const MAX_ROWS = 30000; // newest first
-const digest = (s) => createHash("sha256").update(String(s)).digest();
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
-  const adminKey = process.env.ADMIN_KEY;
-  if (!adminKey) return res.status(500).json({ error: "ADMIN_KEY is not set on the server." });
-  if (throttled(`admin:${ipOf(req)}`, 30)) return res.status(429).json({ error: "Too many tries. Wait a minute." });
-  if (!timingSafeEqual(digest(req.headers["x-admin-key"] ?? ""), digest(adminKey))) return res.status(401).json({ error: "Wrong key." });
+  if (throttled(`admin:${ipOf(req)}`, 30)) return res.status(429).json({ error: "Too many requests. Wait a minute." });
   if (!storeConfigured()) return res.status(500).json({ error: "Storage is not set up yet." });
 
   try {

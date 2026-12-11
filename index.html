@@ -218,7 +218,8 @@
     const input = $("#name");
     const go = () => start(input.value.trim());
     $("#start").onclick = go;
-    input.onkeydown = (e) => e.key === "Enter" && go();
+    // Don't return the `&&` result: an on* handler returning false cancels the keystroke.
+    input.onkeydown = (e) => { if (e.key === "Enter") go(); };
     if (finePointer) input.focus();
   }
 
@@ -326,29 +327,16 @@
         <ul class="recap">
           ${state.answers.map((a, k) => `<li><span class="n">${String(k + 1).padStart(2, "0")}</span><span class="t user">${esc(a)}</span></li>`).join("")}
         </ul>
+        <p class="note sc">Congratulations, you are eligible to exist as a student.</p>
         <div class="btns">
-          <button id="share">Challenge a friend</button>
           <button id="again" class="ghost">Play again</button>
         </div>
-        <div class="hint sc" id="note" style="text-align:center"></div>
       </div>`);
     $("#again").onclick = () => {
       state.questions = [];
       state.i = 0;
       state.answers = [];
       welcome();
-    };
-    $("#share").onclick = async () => {
-      const text = "I just gave my best excuses on the Avance Excuse Exam. Think yours are funnier?";
-      try {
-        if (navigator.share) await navigator.share({ text, url: location.href });
-        else {
-          await navigator.clipboard.writeText(`${text} ${location.href}`);
-          $("#note").textContent = "Copied. Paste it in your group chat.";
-        }
-      } catch {
-        /* the person closed the share sheet */
-      }
     };
   }
 

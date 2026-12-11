@@ -5,7 +5,8 @@
   "type": "module",
   "description": "A funny 8-question excuse quiz. Static page + Vercel functions; answers are stored in Turso.",
   "scripts": {
-    "dev": "vercel dev"
+    "dev": "vercel dev",
+    "local": "node --env-file=.env dev-server.mjs"
   },
   "engines": {
     "node": ">=20"
