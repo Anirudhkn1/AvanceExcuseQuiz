@@ -1,0 +1,16 @@
+{
+  "name": "avance-excuse-exam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A funny 8-question excuse quiz. Static page + Vercel functions; answers are stored in Turso.",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.0"
+  }
+}

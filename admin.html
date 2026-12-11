@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Answers · Avance Excuse Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#E6E6E6; --soft:#B9BBBF; --muted:#7C7F86; --line:#22252B; --strong:#3A3E47; --accent:#2A4FE0; --bright:#6C8AFF; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #000; color: var(--soft); font: 13px/1.6 "JetBrains Mono", ui-monospace, Consolas, monospace; padding: 18px; }
+  h1 { font: 400 26px "Special Elite", "Courier New", monospace; color: var(--ink); }
+  .sc { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0 18px; }
+  input, button { font: inherit; border-radius: 0; padding: 10px 12px; border: 1px solid var(--strong); background: #000; color: var(--ink); }
+  input { min-width: 220px; }
+  button { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--soft); border-color: var(--strong); }
+  .err { color: #f0a79b; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; min-width: 900px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 400; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; position: sticky; top: 0; background: #050607; }
+  td.n { color: var(--bright); white-space: nowrap; }
+  td.t { color: var(--muted); white-space: nowrap; }
+  td.a { min-width: 170px; overflow-wrap: anywhere; color: var(--ink); }
+</style>
+</head>
+<body>
+<h1>Avance Excuse Exam · Answers</h1>
+<div class="bar">
+  <input id="key" type="password" placeholder="Admin key" autocomplete="current-password">
+  <button id="load">Load</button>
+  <button id="csv" class="ghost" disabled>Download CSV</button>
+  <span class="sc" id="info"></span>
+</div>
+<div class="err" id="err"></div>
+<div class="wrap" id="wrap" hidden><table id="tbl"></table></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let data = null;
+  $("#key").value = sessionStorage.getItem("avance-admin") || "";
+
+  async function load() {
+    $("#err").textContent = "";
+    $("#load").textContent = "Loading...";
+    try {
+      const r = await fetch("/api/admin", { headers: { "x-admin-key": $("#key").value } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+      sessionStorage.setItem("avance-admin", $("#key").value);
+      data = j;
+      draw();
+    } catch (e) {
+      $("#err").textContent = e.message;
+    }
+    $("#load").textContent = "Load";
+  }
+
+  const when = (t) => (t ? new Date(t).toLocaleString() : "");
+
+  function draw() {
+    const qs = data.questions;
+    $("#info").textContent = `${data.players.length} players`;
+    $("#csv").disabled = !data.players.length;
+    $("#wrap").hidden = false;
+    $("#tbl").innerHTML =
+      `<tr><th>When</th><th>Name</th>${qs.map((q) => `<th title="${esc(q.scenario)}">Q${q.id}</th>`).join("")}</tr>` +
+      data.players.map((p) => `<tr><td class="t">${esc(when(p.t))}</td><td class="n">${esc(p.name)}</td>${qs.map((q) => `<td class="a">${esc(p.answers[q.id] ?? "")}</td>`).join("")}</tr>`).join("");
+  }
+
+  // A cell that starts with = + - @ would run as a formula in Excel, so it gets a leading apostrophe.
+  const cell = (v) => {
+    let s = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+
+  function download() {
+    const qs = data.questions;
+    const rows = [["When", "Name", ...qs.map((q) => `Q${q.id}: ${q.scenario}`)]];
+    for (const p of data.players) rows.push([when(p.t), p.name, ...qs.map((q) => p.answers[q.id] ?? "")]);
+    const blob = new Blob(["﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "avance-excuse-answers.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  $("#load").onclick = load;
+  $("#csv").onclick = download;
+  $("#key").onkeydown = (e) => e.key === "Enter" && load();
+  if ($("#key").value) load();
+})();
+</script>
+</body>
+</html>

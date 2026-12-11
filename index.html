@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>The Excuse Exam · Avance</title>
+<meta name="description" content="8 situations. Give your best excuse. Make it funny. Make it unbelievable.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23000'/%3E%3Cpath d='M24 104 L60 28 L96 104 M40 80 L80 80' stroke='%23E6E6E6' stroke-width='11' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='60' cy='10' r='7.5' fill='%236C8AFF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #000;
+    --card: #050607;
+    --ink: #E6E6E6;
+    --soft: #B9BBBF;
+    --muted: #7C7F86;
+    --line: #22252B;
+    --strong: #3A3E47;
+    --accent: #2A4FE0;
+    --bright: #6C8AFF;
+    --tint: #08102E;
+    --red: #E0644F;
+    --display: "Special Elite", "Courier New", monospace;
+    --body: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--paper); color: var(--soft); font-family: var(--body); -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; font-size: 14px; line-height: 1.6; overflow-x: hidden; }
+
+  /* A faint dot-matrix field behind everything, fading out towards the edges. */
+  .dots {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(#2a2e36 1px, transparent 1.3px);
+    background-size: 18px 18px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 35%, #000 0%, transparent 72%);
+            mask-image: radial-gradient(ellipse at 50% 35%, #000 0%, transparent 72%);
+  }
+  main {
+    position: relative; z-index: 1; width: 100%; max-width: 580px; margin: 0 auto;
+    min-height: 100dvh; display: flex; flex-direction: column;
+    padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  }
+
+  /* Small caps for interface text; anything the player wrote uses .user and keeps its case. */
+  .sc { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+  .user { text-transform: none; letter-spacing: 0; font-size: 14px; }
+  .muted { color: var(--muted); }
+  .blue { color: var(--bright); }
+  h1, h2 { font-family: var(--display); font-weight: 400; color: var(--ink); letter-spacing: .02em; }
+
+  /* Header: mark + wordmark, progress ticks. */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand svg { width: 34px; height: 34px; display: block; }
+  .brand b { display: block; font-family: var(--display); font-weight: 400; font-size: 20px; letter-spacing: .11em; color: var(--ink); line-height: 22px; }
+  .brand i { display: block; font-style: normal; font-weight: 700; font-size: 8.5px; letter-spacing: .5em; color: var(--bright); margin-top: 2px; }
+  .ticks { display: flex; gap: 4px; margin: 14px 0 0; }
+  .ticks span { flex: 1; height: 4px; background: var(--line); }
+  .ticks span.done { background: var(--accent); }
+  .ticks span.now { background: var(--bright); animation: pulse 1.4s ease-in-out infinite; }
+
+  #stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 26px 0 8px; animation: rise .35s ease both; }
+
+  /* A panel with viewfinder corner brackets. */
+  .frame { position: relative; border: 1px solid var(--line); background: var(--card); padding: 22px 20px; }
+  .frame::before {
+    content: ""; position: absolute; inset: -1px; pointer-events: none;
+    background:
+      linear-gradient(var(--bright), var(--bright)) top left / 14px 1px no-repeat,
+      linear-gradient(var(--bright), var(--bright)) top left / 1px 14px no-repeat,
+      linear-gradient(var(--bright), var(--bright)) top right / 14px 1px no-repeat,
+      linear-gradient(var(--bright), var(--bright)) top right / 1px 14px no-repeat,
+      linear-gradient(var(--bright), var(--bright)) bottom left / 14px 1px no-repeat,
+      linear-gradient(var(--bright), var(--bright)) bottom left / 1px 14px no-repeat,
+      linear-gradient(var(--bright), var(--bright)) bottom right / 14px 1px no-repeat,
+      linear-gradient(var(--bright), var(--bright)) bottom right / 1px 14px no-repeat;
+  }
+  .stack > * + * { margin-top: 16px; }
+
+  .tag { color: var(--bright); }
+  .scenario { font-family: var(--display); font-size: clamp(20px, 5.4vw, 26px); line-height: 1.4; color: var(--ink); margin-top: 10px; }
+  .big { font-family: var(--display); font-size: clamp(30px, 9vw, 44px); line-height: 1.15; color: var(--ink); }
+  p.lead { color: var(--soft); }
+
+  label.sc { display: block; color: var(--muted); margin-bottom: 8px; }
+  input, textarea {
+    width: 100%; background: #000; color: var(--ink); border: 1px solid var(--strong); border-radius: 0;
+    font-family: var(--body); font-size: 16px; /* 16px stops iOS zooming the page on focus */
+    padding: 12px 14px; outline: none; resize: none; caret-color: var(--bright);
+  }
+  textarea { min-height: 112px; line-height: 1.5; }
+  input:focus, textarea:focus { border-color: var(--bright); box-shadow: 0 0 0 3px #08102E; }
+  ::placeholder { color: #4b4f58; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: 11px; }
+
+  button {
+    font-family: var(--body); font-weight: 700; font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 0;
+    padding: 14px 18px; cursor: pointer; width: 100%; transition: transform .12s ease, background .12s ease;
+  }
+  button:hover:not(:disabled) { background: #3a5df0; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--soft); border-color: var(--strong); }
+  button.ghost:hover:not(:disabled) { background: #0b0c0e; color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--bright); outline-offset: 2px; }
+
+  .err { border: 1px solid #5a2a22; background: #1A0A07; color: #f0a79b; padding: 10px 12px; font-size: 12px; }
+
+  /* Final */
+  .note { color: var(--bright); border-left: 2px solid var(--accent); padding-left: 10px; }
+  .recap { border-top: 1px solid var(--line); padding: 0; }
+  .recap li { list-style: none; display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .recap .n { color: var(--muted); font-size: 11px; }
+  .recap .t { color: var(--soft); overflow-wrap: anywhere; font-size: 13px; }
+  .recap .t.empty { color: var(--muted); }
+  .btns { display: grid; gap: 10px; }
+
+  footer { padding-top: 18px; text-align: center; color: #4b4f58; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (min-width: 600px) { .frame { padding: 28px 28px; } }
+</style>
+</head>
+<body>
+<div class="dots" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M24 104 L60 28 L96 104" stroke="#E6E6E6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M40 80 L80 80" stroke="#E6E6E6" stroke-width="11" stroke-linecap="round" fill="none"/>
+        <circle cx="60" cy="10" r="7.5" fill="#6C8AFF"/>
+      </svg>
+      <div><b>AVANCE</b><i>EXCUSE EXAM</i></div>
+    </div>
+  </header>
+  <div class="ticks" id="ticks" hidden></div>
+
+  <div id="stage" aria-live="polite"></div>
+
+  <footer class="sc">Built by Avance · an exhibition experiment</footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const TOTAL = 8;
+  const $ = (s) => document.querySelector(s);
+  const stage = $("#stage");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const finePointer = matchMedia("(pointer: fine)").matches;
+
+  // Shown for a moment after each saved excuse. Pure decoration.
+  const FILED = [
+    "Filed in your permanent record.",
+    "Noted. Your parents will be informed.",
+    "Saved. A teacher somewhere just sighed.",
+    "Logged. The HOD is nodding slowly.",
+    "Stored. This will be used against you.",
+    "Recorded. The CCTV agrees with you. Barely.",
+    "Saved. Bold of you to say that out loud.",
+    "Archived under: Creative Writing.",
+  ];
+
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+
+  const state = {
+    name: localStorage.getItem("avance-excuse-name") || "",
+    sid: "",
+    questions: [],
+    i: 0,
+    answers: [],
+    draft: "",
+    note: "",
+  };
+
+  function drawTicks() {
+    const el = $("#ticks");
+    const show = state.questions.length > 0 && state.i < TOTAL;
+    el.hidden = !show;
+    if (show) el.innerHTML = Array.from({ length: TOTAL }, (_, k) => `<span class="${k < state.answers.length ? "done" : k === state.i ? "now" : ""}"></span>`).join("");
+  }
+
+  function show(html) {
+    stage.style.animation = "none";
+    void stage.offsetWidth; // restart the entrance animation
+    stage.style.animation = "";
+    stage.innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------------ welcome */
+  function welcome(error) {
+    $("#ticks").hidden = true;
+    show(`
+      <div class="frame stack">
+        <div class="sc tag">The rules</div>
+        <h1 class="big">The Excuse Exam</h1>
+        <p class="lead">${TOTAL} situations. You're in trouble in every one. Type your best excuse.</p>
+        <p class="lead"><span class="blue">Make it funny. Make it unbelievable.</span> The wilder the better, as long as it's a reason.</p>
+        ${error ? `<div class="err">${esc(error)}</div>` : ""}
+        <div>
+          <label class="sc" for="name">Your name</label>
+          <input id="name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="e.g. Rohan" value="${esc(state.name)}">
+        </div>
+        <button id="start">Start the exam</button>
+        <div class="hint sc" style="text-align:center">Your name and answers are saved by the Avance team.</div>
+      </div>`);
+    const input = $("#name");
+    const go = () => start(input.value.trim());
+    $("#start").onclick = go;
+    input.onkeydown = (e) => e.key === "Enter" && go();
+    if (finePointer) input.focus();
+  }
+
+  async function start(name) {
+    if (!name) {
+      $("#name").focus();
+      $("#name").style.borderColor = "var(--red)";
+      return;
+    }
+    state.name = name.slice(0, 20);
+    localStorage.setItem("avance-excuse-name", state.name);
+    const btn = $("#start");
+    btn.disabled = true;
+    btn.textContent = "Loading...";
+    try {
+      const r = await fetch("/api/questions");
+      const j = await r.json();
+      if (!r.ok || !Array.isArray(j.questions) || j.questions.length < TOTAL) throw new Error();
+      state.questions = j.questions.slice(0, TOTAL);
+    } catch {
+      return welcome("Couldn't load the questions. Check your connection and try again.");
+    }
+    state.sid = newId();
+    state.i = 0;
+    state.answers = [];
+    state.draft = "";
+    state.note = "";
+    question();
+  }
+
+  /* ----------------------------------------------------------------- question */
+  function question(error) {
+    drawTicks();
+    const q = state.questions[state.i];
+    show(`
+      <div class="frame stack">
+        ${state.note ? `<div class="note sc">${esc(state.note)}</div>` : ""}
+        <div class="sc tag">Situation ${state.i + 1} of ${TOTAL}</div>
+        <h2 class="scenario">${esc(q.scenario)}</h2>
+        ${error ? `<div class="err">${esc(error)}</div>` : ""}
+        <div>
+          <label class="sc" for="answer">Your excuse</label>
+          <textarea id="answer" maxlength="280" placeholder="Make it unbelievable. Make it specific."></textarea>
+          <div class="row"><span class="hint sc">${finePointer ? "Enter to submit" : "&nbsp;"}</span><span class="hint" id="count">0/280</span></div>
+        </div>
+        <button id="submit" disabled>${state.i === TOTAL - 1 ? "Submit final excuse" : "Submit excuse"}</button>
+      </div>`);
+    const ta = $("#answer");
+    const btn = $("#submit");
+    ta.value = state.draft;
+    const sync = () => {
+      state.draft = ta.value;
+      $("#count").textContent = `${ta.value.length}/280`;
+      btn.disabled = ta.value.trim().length < 2;
+    };
+    ta.oninput = sync;
+    ta.onkeydown = (e) => {
+      if (e.key === "Enter" && !e.shiftKey && finePointer) {
+        e.preventDefault();
+        if (!btn.disabled) submit();
+      }
+    };
+    btn.onclick = submit;
+    sync();
+    if (finePointer) ta.focus();
+  }
+
+  let saving = false;
+  async function submit() {
+    const answer = state.draft.trim();
+    if (saving || answer.length < 2) return;
+    saving = true;
+    const btn = $("#submit");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    try {
+      const r = await fetch("/api/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sid: state.sid, name: state.name, id: state.questions[state.i].id, answer }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");
+    } catch (e) {
+      saving = false;
+      return question(e.message === "Failed to fetch" ? "No connection. Your excuse is still here, try again." : e.message);
+    }
+    saving = false;
+    state.answers.push(answer);
+    state.draft = "";
+    state.i++;
+    state.note = FILED[Math.floor(Math.random() * FILED.length)];
+    if (state.i >= TOTAL) return finish();
+    question();
+  }
+
+  /* -------------------------------------------------------------------- final */
+  function finish() {
+    drawTicks();
+    show(`
+      <div class="frame stack">
+        <div class="sc tag">Exam complete</div>
+        <h1 class="big">Thanks, <span class="user" style="color:var(--bright);font-size:inherit">${esc(state.name)}</span>.</h1>
+        <p class="lead">Your ${TOTAL} excuses are saved. Thank you for being so creative.</p>
+        <ul class="recap">
+          ${state.answers.map((a, k) => `<li><span class="n">${String(k + 1).padStart(2, "0")}</span><span class="t user">${esc(a)}</span></li>`).join("")}
+        </ul>
+        <div class="btns">
+          <button id="share">Challenge a friend</button>
+          <button id="again" class="ghost">Play again</button>
+        </div>
+        <div class="hint sc" id="note" style="text-align:center"></div>
+      </div>`);
+    $("#again").onclick = () => {
+      state.questions = [];
+      state.i = 0;
+      state.answers = [];
+      welcome();
+    };
+    $("#share").onclick = async () => {
+      const text = "I just gave my best excuses on the Avance Excuse Exam. Think yours are funnier?";
+      try {
+        if (navigator.share) await navigator.share({ text, url: location.href });
+        else {
+          await navigator.clipboard.writeText(`${text} ${location.href}`);
+          $("#note").textContent = "Copied. Paste it in your group chat.";
+        }
+      } catch {
+        /* the person closed the share sheet */
+      }
+    };
+  }
+
+  welcome();
+})();
+</script>
+</body>
+</html>
